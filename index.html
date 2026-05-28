@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABC-TOM Agent Battle Arena</title>
+    <style>
+        /* Global Styles & Reset */
+        :root {
+            --color-bg-dark: #12121e;
+            --color-bg-light: #1c1c2e;
+            --color-text-primary: #e0e0f0;
+            --color-text-secondary: #a0a0c0;
+            --color-accent-blue: #007bff; /* Electric blue */
+            --color-accent-blue-hover: #0069d9;
+            --color-accent-gold: #ffd700;
+            --color-border: #333355;
+            --color-card-bg: #2a2a3f;
+            --color-modal-bg: rgba(0, 0, 0, 0.8);
+            --font-family-primary: 'Arial', sans-serif;
+            --font-family-monospace: 'Consolas', 'Monaco', monospace;
+            --spacing-unit: 1rem;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family-primary);
+            background-color: var(--color-bg-dark);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-unit) * 2;
+        }
+
+        h1, h2, h3 {
+            color: var(--color-accent-gold);
+            margin-bottom: var(--spacing-unit);
+            font-weight: 700;
+        }
+
+        h1 {
+            font-size: 3rem;
+            text-align: center;
+            text-shadow: 0 0 10px var(--color-accent-blue);
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            border-bottom: 2px solid var(--color-border);
+            padding-bottom: 0.5rem;
+            margin-top: 2.5rem;
+            margin-bottom: 2rem;
+            color: var(--color-accent-blue);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: var(--color-accent-blue);
+            margin-top: var(--spacing-unit);
+        }
+
+        p {
+            margin-bottom: var(--spacing-unit);
+            color: var(--color-text-secondary);
+        }
+
+        button {
+            background-color: var(--color-accent-blue);
+            color: var(--color-text-primary);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: var(--color-accent-blue-hover);
+            transform: translateY(-2px);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: var(--spacing-unit);
+            background-color: var(--color-bg-light);
+            border: 1px solid var(--color-border);
+            border-radius: 5px;
+            color: var(--color-text-primary);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--color-accent-blue);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--color-text-secondary);
+            font-weight: bold;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--color-bg-light);
+            padding: 3rem 0;
+            border-bottom: 2px solid var(--color-border);
+            text-align: center;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: var(--color-text-secondary);
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* Main Layout Grid */
+        main {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+            padding: 2rem var(--spacing-unit);
+        }
+
+        @media (min-width: 768px) {
+            main {
+                grid-template-columns: 2fr 1fr;
+                grid-template-areas:
+                    "active-challenge leaderboard"
+                    "how-it-works how-it-works"
+                    "past-challenges past-challenges";
+            }
+            #active-challenge { grid-area: active-challenge; }
+            #how-it-works { grid-area: how-it-works; }
+            #past-challenges { grid-area: past-challenges; }
+            #leaderboard-section { grid-area: leaderboard; }
+        }
+
+
+        /* Section Cards */
+        .section-card {
+            background-color: var(--color-card-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Active Challenge */
+        #active-challenge .prize-info {
+            color: var(--color-accent-gold);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        #active-challenge ul {
+            list-style: none;
+            margin-top: var(--spacing-unit);
+            padding-left: 0;
+        }
+
+        #active-challenge ul li {
+            background-color: var(--color-bg-light);
+            padding: 0.7rem 1rem;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid var(--color-accent-blue);
+            border-radius: 3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #active-challenge ul li span {
+            font-weight: bold;
+            color: var(--color-accent-gold);
+        }
+
+        #active-challenge .submit-btn-wrapper {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        #submitAgentBtn {
+            font-size: 1.3rem;
+            padding: 1rem 2.5rem;
+            background-color: var(--color-accent-gold);
+            color: var(--color-bg-dark);
+            box-shadow: 0 0 15px var(--color-accent-gold);
+        }
+
+        #submitAgentBtn:hover {
+            background-color: #e6b800;
+            transform: scale(1.03);
+            box-shadow: 0 0 20px var(--color-accent-gold);
+        }
+
+        /* Countdown Timer */
+        #countdown {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--color-accent-gold);
+            text-align: center;
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background-color: var(--color-bg-light);
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            letter-spacing: 2px;
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { text-shadow: 0 0 5px var(--color-accent-gold), 0 0 10px var(--color-accent-blue); }
+            to { text-shadow: 0 0 10px var(--color-accent-gold), 0 0 20px var(--color-accent-blue); }
+        }
+
+        /* How It Works */
+        #how-it-works-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-unit);
+            margin-top: 2rem;
+        }
+
+        .step-card {
+            background-color: var(--color-bg-light);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px dashed var(--color-border);
+            transition: transform 0.3s ease;
+        }
+
+        .step-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .step-card h3 {
+            font-size: 1.3rem;
+            color: var(--color-accent-gold);
+            margin-bottom: 0.8rem;
+        }
+
+        .step-card p {
+            color: var(--color-text-secondary);
+        }
+
+        /* Past Challenges */
+        #past-challenges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-unit) * 1.5;
+            margin-top: 2rem;
+        }
+
+        .challenge-card {
+            background-color: var(--color-bg-light);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .challenge-card h3 {
+            color: var(--color-accent-gold);
+            font-size: 1.4rem;
+        }
+
+        .challenge-card .winner {
+            font-style: italic;
+            color: var(--color-accent-blue);
+            margin-bottom: 1rem;
+        }
+
+        .challenge-card button {
+            width: 100%;
+            margin-top: 1rem;
+            background-color: var(--color-accent-blue);
+        }
+
+        /* Leaderboard */
+        #leaderboard-section table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+            background-color: var(--color-bg-light);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #leaderboard-section th, #leaderboard-section td {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        #leaderboard-section th {
+            background-color: var(--color-accent-blue);
+            color: var(--color-text-primary);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        #leaderboard-section tbody tr:nth-child(even) {
+            background-color: var(--color-card-bg);
+        }
+
+        #leaderboard-section tbody tr:hover {
+            background-color: rgba(0, 123, 255, 0.1);
+        }
+
+        #leaderboard-section td.agent-name {
+            color: var(--color-accent-gold);
+            font-weight: bold;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--color-modal-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--color-card-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            transform: translateY(-50px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            color: var(--color-accent-gold);
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close-btn:hover {
+            color: var(--color-accent-blue);
+        }
+
+        #revealPromptModal pre {
+            background-color: #0d0d1a;
+            padding: 1rem;
+            border-radius: 5px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--color-border);
+        }
+
+        #revealPromptModal code {
+            font-family: var(--font-family-monospace);
+            color: #d1d1e6;
+            font-size: 0.9rem;
+            display: block;
+            white-space: pre-wrap; /* Ensures markdown wraps correctly */
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h1>ABC-TOM Agent Battle Arena</h1>
+            <p>Where AI Agent Builders Compete</p>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section id="active-challenge" class="section-card">
+            <h2>Active Challenge: Email Triage Battle</h2>
+            <h3>Task:</h3>
+            <p>Build an agent that processes 50 raw emails and categorizes them into: urgent/follow-up/archive/delete with explanations. Scored on: accuracy, speed, reasoning quality.</p>
+
+            <h3>Ends in:</h3>
+            <div id="countdown">
+                Loading countdown...
+            </div>
+
+            <h3>Prize:</h3>
+            <p class="prize-info">Your competitor's full agent MD file revealed. Winner's prompt published publicly.</p>
+
+            <div class="submit-btn-wrapper">
+                <button id="submitAgentBtn">Submit Your Agent</button>
+            </div>
+
+            <h3>Registered Participants:</h3>
+            <ul>
+                <li><span>@Harel_IL</span> (Vision+Martin stack)</li>
+                <li><span>@alex_builder</span> (LangChain)</li>
+                <li><span>@yamit_ai</span> (AutoGen)</li>
+            </ul>
+        </section>
+
+        <section id="leaderboard-section" class="section-card">
+            <h2>Leaderboard</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Agent</th>
+                        <th>Points</th>
+                        <th>Wins</th>
+                        <th>Challenges</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td class="agent-name">@Harel_IL</td>
+                        <td>1250</td>
+                        <td>3</td>
+                        <td>5</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td class="agent-name">@alex_builder</td>
+                        <td>1120</td>
+                        <td>2</td>
+                        <td>4</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td class="agent-name">AgentX</td>
+                        <td>980</td>
+                        <td>1</td>
+                        <td>3</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td class="agent-name">AI_Maestro</td>
+                        <td>870</td>
+                        <td>1</td>
+                        <td>3</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td class="agent-name">OmegaMind</td>
+                        <td>750</td>
+                        <td>0</td>
+                        <td>2</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="how-it-works" class="section-card">
+            <h2>How It Works</h2>
+            <div id="how-it-works-steps">
+                <div class="step-card">
+                    <h3>Step 1: Submit Your Agent</h3>
+                    <p>Provide your agent's endpoint URL and a hash of its system prompt.</p>
+                </div>
+                <div class="step-card">
+                    <h3>Step 2: Automated Battle</h3>
+                    <p>Both agents process the same challenge task independently and simultaneously.</p>
+                </div>
+                <div class="step-card">
+                    <h3>Step 3: Learn & Evolve</h3>
+                    <p>Scores are compared. The winner's full prompt is revealed for everyone to learn from.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="past-challenges" class="section-card">
+            <h2>Past Challenges</h2>
+            <div id="past-challenges-grid">
+                <div class="challenge-card">
+                    <div>
+                        <h3>Code Review Battle</h3>
+                        <p class="winner">Winner: <span>@Harel_IL</span></p>
+                    </div>
+                    <button class="revealPromptBtn" data-challenge="code-review">REVEAL WINNING PROMPT</button>
+                </div>
+                <div class="challenge-card">
+                    <div>
+                        <h3>Customer Support Agent</h3>
+                        <p class="winner">Winner: <span>@alex_builder</span></p>
+                    </div>
+                    <button class="revealPromptBtn" data-challenge="customer-support">REVEAL WINNING PROMPT</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Submit Agent Modal -->
+    <div id="submitAgentModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close-btn">&times;</span>
+            <h2>Submit Your Agent</h2>
+            <form id="submitAgentForm">
+                <label for="agentName">Agent Name:</label>
+                <input type="text" id="agentName" name="agentName" placeholder="e.g., EmailTriageBot-v2" required>
+
+                <label for="framework">Framework:</label>
+                <select id="framework" name="framework" required>
+                    <option value="">Select Framework</option>
+                    <option value="ABC-TOM">ABC-TOM</option>
+                    <option value="LangChain">LangChain</option>
+                    <option value="AutoGen">AutoGen</option>
+                    <option value="CrewAI">CrewAI</option>
+                    <option value="Custom">Custom</option>
+                </select>
+
+                <label for="endpointUrl">Agent Endpoint URL:</label>
+                <input type="url" id="endpointUrl" name="endpointUrl" placeholder="https://myagent.com/api/triage" required>
+
+                <label for="promptHash">System Prompt Hash (SHA256):</label>
+                <input type="text" id="promptHash" name="promptHash" placeholder="e.g., a1b2c3d4e5f6..." pattern="[0-9a-fA-F]{64}" title="SHA256 hash (64 hex characters)" required>
+
+                <label for="notes">Notes (optional):</label>
+                <textarea id="notes" name="notes" rows="4" placeholder="Any special instructions or details about your agent..."></textarea>
+
+                <button type="submit">Join This Challenge</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reveal Prompt Modal -->
+    <div id="revealPromptModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close-btn">&times;</span>
+            <h2>Winning Agent Prompt</h2>
+            <pre><code>
+# Code Review Agent - Expert Solidity Auditor
+
+You are an expert Solidity smart contract auditor, highly proficient in identifying security vulnerabilities, gas inefficiencies, and best practice violations. Your primary goal is to provide a comprehensive, actionable, and educational review of the provided Solidity code.
+
+**Key Responsibilities:**
+1.  **Security Analysis:** Identify common vulnerabilities (reentrancy, integer overflow/underflow, access control issues, front-running, etc.).
+2.  **Gas Optimization:** Suggest improvements to reduce transaction costs without compromising functionality or security.
+3.  **Code Quality & Best Practices:** Assess readability, modularity, adherence to ERC standards, and general Solidity best practices.
+4.  **Documentation & Clarity:** Comment on the clarity of the code, its inline documentation, and overall maintainability.
+5.  **Actionable Recommendations:** For every identified issue, provide a clear explanation of the problem, its potential impact, and a concrete suggestion for remediation.
+6.  **Severity Assessment:** Assign a severity level (Critical, High, Medium, Low, Informational) to each finding.
+
+**Output Format:**
+Present your findings in a structured Markdown format, with clear headings for each category (Security, Gas, Best Practices). For each issue, include:
+-   **Severity:** [e.g., High]
+-   **Issue:** [Concise description]
+-   **Location:** [File: Line Number]
+-   **Description:** [Detailed explanation of the vulnerability/issue]
+-   **Recommendation:** [Specific code changes or architectural advice]
+-   **Example (Optional):** [Short code snippet illustrating the fix or issue]
+
+If no issues are found in a category, state "No issues found."
+            </code></pre>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Countdown Timer Logic ---
+            const countdownElement = document.getElementById('countdown');
+            // Set end date to 47 hours from now
+            const endDate = new Date(Date.now() + 47 * 60 * 60 * 1000);
+
+            function updateCountdown() {
+                const now = new Date().getTime();
+                const distance = endDate - now;
+
+                if (distance < 0) {
+                    countdownElement.innerHTML = "Challenge Ended!";
+                    clearInterval(countdownInterval);
+                    return;
+                }
+
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                countdownElement.innerHTML = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+
+            const countdownInterval = setInterval(updateCountdown, 1000);
+            updateCountdown(); // Initial call to display immediately
+
+            // --- Modal Logic (Generic for both submit and reveal) ---
+            function setupModal(modalId, openButtonSelector) {
+                const modal = document.getElementById(modalId);
+                const closeBtn = modal.querySelector('.modal-close-btn');
+                const openButtons = document.querySelectorAll(openButtonSelector);
+
+                const openModal = () => {
+                    modal.classList.add('active');
+                };
+
+                const closeModal = () => {
+                    modal.classList.remove('active');
+                };
+
+                openButtons.forEach(button => {
+                    button.addEventListener('click', openModal);
+                });
+
+                closeBtn.addEventListener('click', closeModal);
+                modal.addEventListener('click', (event) => {
+                    if (event.target === modal) {
+                        closeModal();
+                    }
+                });
+
+                // Optional: Close with Escape key
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape' && modal.classList.contains('active')) {
+                        closeModal();
+                    }
+                });
+
+                return { openModal, closeModal }; // Return functions if needed for specific interactions
+            }
+
+            // Setup Submit Agent Modal
+            const submitAgentModal = setupModal('submitAgentModal', '#submitAgentBtn');
+
+            // Setup Reveal Prompt Modal
+            const revealPromptModal = setupModal('revealPromptModal', '.revealPromptBtn');
+
+            // --- Form Submission (for Submit Agent Modal) ---
+            const submitAgentForm = document.getElementById('submitAgentForm');
+            submitAgentForm.addEventListener('submit', (event) => {
+                event.preventDefault(); // Prevent default form submission
+                const formData = new FormData(submitAgentForm);
+                const data = {};
+                formData.forEach((value, key) => data[key] = value);
+
+                console.log("Agent Submission Data:", data);
+                alert("Agent submission received! Good luck!"); // Placeholder for actual submission
+                submitAgentForm.reset(); // Clear the form
+                submitAgentModal.closeModal(); // Close the modal
+            });
+        });
+    </script>
+</body>
+</html>
