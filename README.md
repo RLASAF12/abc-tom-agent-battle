@@ -1,3 +1,5 @@
+> **Archived.** This repo moved to the private repo RLASAF12/agent-starters (folder `abc-tom-agent-battle/`, full history preserved). Archived 2026-10-04.
+
 # ABC-TOM Agent Battle Arena
 
 > **Where AI agent builders compete — and winners teach.**
