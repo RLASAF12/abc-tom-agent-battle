@@ -1,0 +1,28 @@
+{
+  "controls": [
+    {
+      "sid": "bgColor",
+      "label": "Background"
+    },
+    {
+      "sid": "accentColor",
+      "label": "Accent"
+    },
+    {
+      "sid": "labelText",
+      "label": "Label"
+    },
+    {
+      "sid": "headlineAI",
+      "label": "Headline (AI)"
+    },
+    {
+      "sid": "headlineTitle",
+      "label": "Headline (title)"
+    },
+    {
+      "sid": "taglineText",
+      "label": "Tagline"
+    }
+  ]
+}
